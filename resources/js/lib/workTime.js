@@ -3,6 +3,7 @@
 // Portal ve panel aynı metni buradan okur.
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 /** Süre ne demek: müşteriye ve sahibe aynı açıklama. */
 export const SURE_NOTU = 'Claw çalışma süresi, ajanın işi yürüttüğü süredir. Kuyrukta ve karar beklerken geçen süre ile hatayla yarıda kalan çalışma sayılmaz.'
@@ -19,10 +20,12 @@ export function sureMetni(seconds) {
     return kalan === 0 ? `${saat} sa` : `${saat} sa ${kalan} dk`
 }
 
-/** "2026-10" → "Ekim 2026". Bozuk değerde boş metin. */
-export function ayAdi(period) {
+/** "2026-10" → "Ekim 2026" (tr) or "October 2026" (en). Bozuk değerde boş metin. */
+export function ayAdi(period, lang = 'tr') {
     const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(period ?? ''))
-    return m ? `${AYLAR[Number(m[2]) - 1]} ${m[1]}` : ''
+    if (!m) return ''
+    const names = lang === 'en' ? MONTHS_EN : AYLAR
+    return `${names[Number(m[2]) - 1]} ${m[1]}`
 }
 
 /** İş kartındaki satır; süre yoksa boş metin. */
@@ -64,10 +67,21 @@ export function asimEtiketi(pending) {
 }
 
 /** Ay toplamı kutusu: { baslik, deger }. Sunucu alanı gelmediyse null (eski yanıt): kutu gösterilmez. */
-export function ayToplami(work) {
-    if (!work || typeof work !== 'object' || !ayAdi(work.period)) return null
+export function ayToplami(work, lang = 'tr') {
+    const label = ayAdi(work?.period, lang)
+    if (!work || typeof work !== 'object' || !label) return null
+    if (lang === 'en') {
+        const s = sureMetni(work.seconds)
+        const enSure = s
+            ? s.replace('1 dk altı', '< 1 min').replace(' sa', ' hr').replace(' dk', ' min')
+            : 'None yet'
+        return {
+            baslik: `This month (${label}) tracked time`,
+            deger: enSure,
+        }
+    }
     return {
-        baslik: `Bu ay (${ayAdi(work.period)}) Claw çalışma süresi`,
+        baslik: `Bu ay (${label}) Claw çalışma süresi`,
         deger: sureMetni(work.seconds) || 'Henüz yok',
     }
 }

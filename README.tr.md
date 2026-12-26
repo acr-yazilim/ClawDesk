@@ -1,38 +1,59 @@
+<div align="center">
+
 # ClawDesk
 
 **Claude Code ve Codex için kendi sunucunda çalışan müşteri portalı ve yerel yapay zeka çalıştırıcısı.**
 
 Müşterilerinize özel bir portal bağlantısı ya da kendi web sitelerine gömülen bir kutu verin. Gelen istekleri siz süzüp onaylayın, yerel masaüstü uygulamanız kendi bilgisayarınızda güvenlik kalkanının altında çalıştırsın. Karar gerektiğinde Telegram üzerinden tek dokunuşla cevap verin.
 
+[![CI](https://github.com/acr-yazilim/ClawDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/acr-yazilim/ClawDesk/actions/workflows/ci.yml)
+[![Lisans: AGPLv3 / Ticari](https://img.shields.io/badge/lisans-AGPLv3%20%2F%20Ticari-0f766e.svg)](COMMERCIAL-LICENSE.md)
+[![Docker Hazır](https://img.shields.io/badge/docker-compose%20ready-2496ed.svg)](#hizli-kurulum-docker-compose--3-dakika)
+[![Hazır Bulut](https://img.shields.io/badge/bulut-claw.aydinacar.net-111827.svg)](https://claw.aydinacar.net)
+[![PayPal Destek](https://img.shields.io/badge/destek-PayPal.Me-0070ba.svg)](https://www.paypal.com/paypalme/myzeqaydin)
+
 [English](README.md) | **Türkçe**
+
+<br />
+
+<img src="docs/screenshots/landing.png" alt="ClawDesk Giriş Ekranı ve 6 Ajanlı Akış" width="100%" />
+
+</div>
+
+---
+
+## Kendi Sunucunda mı, Hazır Bulut mu?
+
+Docker, MariaDB, SSL ve Telegram webhook ayarlarıyla uğraşmak istemiyorsanız hazır bulut sürümünü hemen kullanabilirsiniz:
+
+| Seçenek | Kimin için | Kurulum | Bağlantı |
+|---|---|---|---|
+| **Kendi Sunucunda (Ücretsiz)** | Bireyler ve **10 kişiden az** ekipler (AGPLv3) | `docker compose up -d --build` (~3 dk) | [Hızlı Kurulum ↓](#hizli-kurulum-docker-compose--3-dakika) |
+| **Hazır Bulut** | Sunucu bakımıyla uğraşmak istemeyen ajans ve ekipler | Saniyeler içinde hazır, yalnız uygulamayı bağlayın | **[claw.aydinacar.net →](https://claw.aydinacar.net)** |
+| **Ticari Lisans** | **10 ve üzeri** kişilik ekipler ya da kapalı kaynak/SaaS satışı | Yıllık **$300** (kurum başına) | [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) |
+
+---
+
+## Ekran Görüntüleri
+
+<img src="docs/screenshots/dashboard.png" alt="ClawDesk Projeler Paneli" width="100%" />
+
+<br />
+
+<img src="docs/screenshots/project.png" alt="ClawDesk Proje Görevleri ve Müşteri Portalları" width="100%" />
+
+<br />
+
+<img src="docs/screenshots/portal.png" alt="ClawDesk Müşteri Talep Portalı" width="100%" />
 
 ---
 
 ## Neden ClawDesk?
 
-Piyasadaki çoğu ajan aracı hem kaynak kodunuzu kendi bulutuna yüklemenizi ister hem de ayrıca API token faturası çıkarır. ClawDesk tersini yapar:
-
-- **Kodunuz bilgisayarınızdan çıkmaz.** Sunucu yalnız görevleri, müşteri portallarını, onayları ve süre kayıtlarını tutar. Kaynak kodunuzu görmez, hiçbir yapay zeka API çağrısı yapmaz.
+- **Kodunuz bilgisayarınızdan çıkmaz.** Sunucu yalnız görevleri, müşteri portallarını, onayları ve süre kayıtlarını tutar. Kaynak kodunuzu görmez, yapay zeka API çağrısı yapmaz.
 - **Kendi CLI aboneliğinizi kullanırsınız.** Masaüstü uygulaması kendi bilgisayarınızdaki **Claude Code** veya **Codex CLI** aracını proje klasöründe çalıştırır.
 - **Müşteri isteği güvenli şekilde süzülür.** Portaldan gelen her talep **güvenilmeyen veri** sayılır. Onay kapınızda bekler, yönetici notunuz (`admin_note`) onun üstünde tutulur ve **`claude-guard.py`** kalkanı altında çalışır.
 - **Telegram üzerinden uzaktan kontrol.** Ajan emin olmadığı yerde durur ve size seçenekli düğmeler gönderir. Tek dokunuşla cevaplayınca kaldığı yerden sürer.
-- **Gerçek müşteri işleri için hazır.** Salt-okur süre tahmini, aylık çalışma süresi kaydı, çoklu bilgisayar için iş kirası, paralel git worktree, kota dolunca sıradaki hesaba geçen kimlik havuzu, zamanlı görevler ve yerleşik MCP sunucusu dahildir.
-
----
-
-## Mimari (3 Basit Parça)
-
-```mermaid
-flowchart LR
-    Client["Müşteri Portalı / Widget"] --> Server["ClawDesk Sunucusu<br/>(Laravel 12 + Vue 3)"]
-    Server <-->|"HTTPS İş Kirası API<br/>(Yalnız görev ve durum)"| Runner["Masaüstü Uygulaması<br/>(macOS / Ubuntu)<br/>claude-guard.py + CLI"]
-    Server <-->|"Uyarı ve karar düğmeleri"| Telegram["Telegram Botu"]
-    Runner --> Code["Yerel Proje Klasörü<br/>ve Git Worktree"]
-```
-
-1. **Web Panel ve Müşteri Portalı (Kendi sunucunuz):** Docker Compose ile kendi VPS, ofis sunucunuz ya da iç ağınıza kurarsınız.
-2. **Masaüstü Uygulaması (Mac veya Linux bilgisayarınız):** Onaylı işleri sunucudan kiralar, proje klasöründe kendi Claude Code veya Codex CLI aracınızı `claude-guard.py` korumasıyla çalıştırır.
-3. **Telegram (İsteğe bağlı):** Biten işler, sessiz kalan uygulama uyarıları ve etkileşimli karar düğmeleri telefonunuza gelir.
 
 ---
 
@@ -48,6 +69,8 @@ docker compose up -d --build
 
 Açılan `http://localhost:8080` adresinde **Başla** düğmesine basıp ilk hesabı açın. İlk kayıt olan hesap otomatik olarak yönetici olur. Sonrasında yeni kayıtları kapatmak isterseniz `.env` dosyasında `ALLOW_REGISTRATION=false` yapıp `app` konteynerini yeniden başlatabilirsiniz.
 
+> Kurulumla uğraşmak istemiyorsanız **[claw.aydinacar.net](https://claw.aydinacar.net)** üzerinden hesap açıp doğrudan masaüstü uygulamanızı bağlayabilirsiniz.
+
 ---
 
 ## Masaüstü Uygulamasını Kurma
@@ -58,7 +81,7 @@ cp scripts/mac.sh scripts/linux.sh scripts/claude-guard.py \
    scripts/stream-format.py scripts/config-manager.py ~/scripts/
 chmod +x ~/scripts/mac.sh ~/scripts/linux.sh ~/scripts/config-manager.py
 
-# Sunucu adresini verip Config Manager arayüzünü açın
+# Kendi sunucunuza (veya https://claw.aydinacar.net/api/dev adresine) bağlayın
 ACR_CLAW_API_BASE="http://localhost:8080/api/dev" python3 ~/scripts/config-manager.py
 
 # Tek tur deneme (macOS)

@@ -337,7 +337,7 @@ class ScheduledTaskDeliveryTest extends TestCase
         $good = app(ScheduledRunActions::class)->callbackData($run->id, 'done');
 
         $this->pressButton('777', $good)->assertOk(); // başkasının sohbeti
-        $this->pressButton('555', substr($good, 0, -1).'0')->assertOk(); // bozuk imza
+        $this->pressButton('555', substr($good, 0, -1).(str_ends_with($good, '0') ? '1' : '0'))->assertOk(); // bozuk imza
         $this->pressButton('555', "zg:{$run->id}:d:".str_repeat('a', 16))->assertOk(); // uydurma imza
 
         $this->assertSame(ScheduledTaskRun::SENT, $run->fresh()->outcome);

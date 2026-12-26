@@ -16,9 +16,9 @@
 
     <!-- Stats -->
     <div class="grid grid-cols-3 gap-3">
-      <div class="text-center p-4 glass rounded-xl"><div class="text-2xl font-bold text-white">{{ store.stats.total }}</div><div class="text-xs text-gray-500">Toplam</div></div>
-      <div class="text-center p-4 glass rounded-xl"><div class="text-2xl font-bold text-orange-400">{{ store.stats.open }}</div><div class="text-xs text-gray-500">Devam Eden</div></div>
-      <div class="text-center p-4 glass rounded-xl"><div class="text-2xl font-bold text-green-400">{{ store.stats.done }}</div><div class="text-xs text-gray-500">Tamamlandı</div></div>
+      <div class="text-center p-4 glass rounded-xl"><div class="text-2xl font-bold text-white">{{ store.stats.total }}</div><div class="text-xs text-gray-500">{{ t('portal.statTotal') }}</div></div>
+      <div class="text-center p-4 glass rounded-xl"><div class="text-2xl font-bold text-orange-400">{{ store.stats.open }}</div><div class="text-xs text-gray-500">{{ t('portal.statOpen') }}</div></div>
+      <div class="text-center p-4 glass rounded-xl"><div class="text-2xl font-bold text-green-400">{{ store.stats.done }}</div><div class="text-xs text-gray-500">{{ t('portal.statDone') }}</div></div>
     </div>
 
     <!-- Bu ayın Claw çalışma süresi (docs/IS-SURESI.md) -->
@@ -67,18 +67,23 @@
       <!-- Mobile App Notice removed for generic open-source edition -->
       <p data-test="portal-kisisel-uyari" class="text-xs text-gray-400">{{ t('portal.subtitle') }}</p>
 
-      <textarea v-model="desc" rows="3" placeholder="Talebinizi detaylı açıklayın..."
+      <textarea v-model="desc" rows="3" :placeholder="t('portal.reqDesc')"
         class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm w-full resize-none focus:border-indigo-500 focus:outline-none"></textarea>
 
       <!-- Image Drop Zone -->
       <div>
-        <label class="block text-sm text-gray-400 mb-2">📎 Ekran görüntüsü veya resim ekle</label>
+        <label class="block text-sm text-gray-400 mb-2">📎 {{ t('portal.dropLabel') }}</label>
         <div @click="$refs.fileInput.click()" @dragover.prevent="dragOver=true" @dragleave="dragOver=false" @drop.prevent="handleDrop"
           class="border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all"
           :class="dragOver ? 'border-indigo-500 bg-indigo-500/10' : 'border-gray-700 hover:border-indigo-500 hover:bg-indigo-500/5'">
           <div class="text-gray-500 text-sm">
             <span class="text-2xl block mb-2">📋</span>
-            <strong class="text-gray-400">Ctrl+V</strong> ile yapıştırın, <strong class="text-gray-400">sürükleyin</strong> veya <strong class="text-gray-400 underline">dosya seçin</strong>
+            <template v-if="locale === 'en'">
+              {{ t('portal.dropPaste') }} <strong class="text-gray-400">Ctrl+V</strong>, {{ t('portal.dropOrDrag') }} <strong class="text-gray-400 underline">{{ t('portal.dropBrowse') }}</strong>
+            </template>
+            <template v-else>
+              <strong class="text-gray-400">Ctrl+V</strong> {{ t('portal.dropPaste') }} <strong class="text-gray-400">{{ t('portal.dropOrDrag') }}</strong> <strong class="text-gray-400 underline">{{ t('portal.dropBrowse') }}</strong>
+            </template>
           </div>
         </div>
         <input ref="fileInput" type="file" multiple accept="image/*" class="hidden" @change="handleFileSelect">
@@ -95,14 +100,14 @@
 
       <div class="flex gap-3">
         <select v-model="priority" class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none">
-          <option value="low">Düşük</option>
-          <option value="medium">Orta</option>
-          <option value="high">Yüksek</option>
-          <option value="critical">Kritik</option>
+          <option value="low">{{ t('proj.prioLow') }}</option>
+          <option value="medium">{{ t('proj.prioMedium') }}</option>
+          <option value="high">{{ t('proj.prioHigh') }}</option>
+          <option value="critical">{{ t('proj.prioCritical') }}</option>
         </select>
         <button @click="submitTodo" :disabled="!desc.trim() || submitting"
           class="flex-1 py-2.5 rounded-lg font-semibold text-sm bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-700 disabled:opacity-40 transition-all cursor-pointer">
-          {{ submitting ? 'Gönderiliyor…' : 'Gönder' }}
+          {{ submitting ? t('portal.submitting') : t('portal.submit') }}
         </button>
       </div>
       <p v-if="submitError" data-test="portal-submit-error" class="text-sm text-red-400">{{ submitError }}</p>
@@ -112,7 +117,7 @@
     <div class="space-y-3">
       <div v-for="todo in store.todos" :key="todo.id" class="glass rounded-xl p-5">
         <div class="flex items-center gap-2 mb-2 flex-wrap">
-          <span class="badge" :class="`badge-${todo.status}`">{{ durumEtiketi(todo) }}</span>
+          <span class="badge" :class="`badge-${todo.status}`">{{ durumEtiketi(todo, locale) }}</span>
           <span class="badge" :class="`badge-${todo.priority}`">{{ priorityLabel(todo.priority) }}</span>
           <span class="text-[11px] text-gray-600 ml-auto">{{ timeAgo(todo.created_at) }}</span>
         </div>
@@ -225,7 +230,7 @@ const props = defineProps({ clientKey: String, portalToken: String, gomulu: { ty
 const store = usePortalStore()
 const { t, locale, toggleLocale } = useI18n()
 // Bu ayın Claw çalışma süresi kutusu (sunucu alanı yoksa gösterilmez)
-const ayKutusu = computed(() => ayToplami(store.work))
+const ayKutusu = computed(() => ayToplami(store.work, locale.value))
 
 const desc = ref('')
 const priority = ref('medium')
@@ -401,7 +406,9 @@ const sendDecision = async (todo, answer) => {
     }
 }
 
-const priorityLabel = (p) => ({ low: 'Düşük', medium: 'Orta', high: 'Yüksek', critical: 'Kritik' }[p] || p)
+const priorityLabel = (p) => ({
+  low: t('proj.prioLow'), medium: t('proj.prioMedium'), high: t('proj.prioHigh'), critical: t('proj.prioCritical'),
+}[p] || p)
 const timeAgo = (d) => {
     if (!d) return ''
     const diff = Math.floor((Date.now() - new Date(d)) / 1000)

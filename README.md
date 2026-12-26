@@ -1,22 +1,72 @@
+<div align="center">
+
 # ClawDesk
 
-**Self-hosted client portal and local AI coding runner for Claude Code and Codex.**
+**Self-hosted client portal & local AI coding runner for Claude Code and Codex.**
 
 Let clients submit requests from a private portal or embedded widget. Filter and approve tasks, add trusted owner instructions, and let your local desktop runner execute them safely inside your project folder — protected by code-level guardrails and one-tap Telegram approvals.
 
+[![CI](https://github.com/acr-yazilim/ClawDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/acr-yazilim/ClawDesk/actions/workflows/ci.yml)
+[![License: AGPLv3 / Commercial](https://img.shields.io/badge/license-AGPLv3%20%2F%20Commercial-0f766e.svg)](COMMERCIAL-LICENSE.md)
+[![Docker Ready](https://img.shields.io/badge/docker-compose%20ready-2496ed.svg)](#quick-start-docker-compose--3-minutes)
+[![Managed Cloud](https://img.shields.io/badge/cloud-claw.aydinacar.net-111827.svg)](https://claw.aydinacar.net)
+[![Sponsor via PayPal](https://img.shields.io/badge/sponsor-PayPal.Me-0070ba.svg)](https://www.paypal.com/paypalme/myzeqaydin)
+
 **English** | [Türkçe](README.tr.md)
+
+<br />
+
+<img src="docs/screenshots/landing.png" alt="ClawDesk Landing Page & 6-Agent Pipeline" width="100%" />
+
+</div>
+
+---
+
+## Self-Hosted vs Managed Cloud
+
+Don't want to manage Docker, MariaDB, SSL certificates, or Telegram webhooks yourself?
+
+| Option | Best for | Setup | Link |
+|---|---|---|---|
+| **Self-Hosted (Free)** | Solo devs, homelabs, and teams **< 10 people** under AGPLv3 | `docker compose up -d --build` (~3 min) | [Quick Start ↓](#quick-start-docker-compose--3-minutes) |
+| **Managed Cloud** | Teams & agencies that want zero server maintenance | Ready in seconds — just connect your desktop runner | **[claw.aydinacar.net →](https://claw.aydinacar.net)** |
+| **Commercial License** | Teams **10+ people** or closed-source / SaaS resale without AGPLv3 obligations | **$300 / year** per organization | [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) |
 
 ---
 
 ## Why ClawDesk?
 
-Most AI coding tools ask you to upload your source code to a cloud sandbox and pay marked-up API token bills. ClawDesk takes the opposite approach:
+Most AI coding tools ask you to upload your source code to a cloud sandbox and pay marked-up API token bills. Traditional issue trackers don't safely bridge client requests to your local coding CLI. ClawDesk does both:
 
-- **Your code stays on your computer.** The self-hosted server only stores tasks, client portals, approvals, and tracked time. It never sees your source code and never calls an AI provider.
-- **Bring your own CLI subscription.** The desktop runner runs your local **Claude Code** or **Codex CLI** directly inside each project directory.
-- **Safe client-to-agent workflow.** Client portal submissions are treated as **untrusted data**. They wait behind your approval gate, sit below your private owner notes (`admin_note`), and run under the **`claude-guard.py`** sandbox hook.
-- **Telegram control from your phone.** When an agent needs a decision, it pauses and sends multiple-choice buttons to Telegram. Tap once and your computer resumes.
-- **Built for real client work.** Includes read-only time estimates, monthly work-time tracking, atomic multi-machine task leases, parallel git worktrees, identity pool failover, scheduled tasks, and a built-in MCP server.
+| Feature | ClawDesk | Cloud AI Coding Agents | Jira / Linear |
+|---|:---:|:---:|:---:|
+| **Source code stays on your computer** | ✅ | ❌ | N/A |
+| **Uses your own Claude Code / Codex CLI** | ✅ | ❌ | N/A |
+| **Client portal & embeddable widget** | ✅ | ❌ | Limited / Add-on |
+| **Untrusted client input isolation (`admin_note`)** | ✅ | ❌ | ❌ |
+| **Code-level runner sandbox (`claude-guard.py`)** | ✅ | Cloud only | ❌ |
+| **One-tap Telegram approval & decision buttons** | ✅ | ❌ | ❌ |
+| **Read-only estimates & time tracking** | ✅ | ❌ | Add-on |
+| **Free for self-hosting (<10 team)** | ✅ | ❌ | Limited |
+
+---
+
+## Screenshots
+
+### Projects Dashboard
+Manage unlimited projects, toggle task intake per project, and copy API/client keys in one click.
+
+<img src="docs/screenshots/dashboard.png" alt="ClawDesk Projects Dashboard" width="100%" />
+
+### Project Tasks, Approval Gate & Client Portals
+Untrusted client submissions arrive marked **Awaiting approval**. Add private owner instructions (`admin_note`) that override client text and stay hidden from clients, configure per-portal rules (owner-only approval, auto-approve, or estimate-first), and track monthly work time.
+
+<img src="docs/screenshots/project.png" alt="ClawDesk Project Tasks and Client Portals" width="100%" />
+
+### Standalone Client Request Portal
+Share a secret personal link (or embed it inside your client's website via iframe with strict `frame-ancestors` CSP). Clients paste screenshots with `Ctrl+V`, submit requests, and track only their own tasks.
+
+<img src="docs/screenshots/portal.png" alt="ClawDesk Client Request Portal" width="100%" />
 
 ---
 
@@ -24,24 +74,36 @@ Most AI coding tools ask you to upload your source code to a cloud sandbox and p
 
 ```mermaid
 flowchart LR
-    Client["Client Portal / Widget"] --> Server["ClawDesk Server<br/>(Laravel 12 + Vue 3)"]
+    Client["Client Portal / Widget"] --> Server["ClawDesk Server<br/>(Self-Hosted or claw.aydinacar.net)"]
     Server <-->|"HTTPS Lease API<br/>(Tasks & Status Only)"| Runner["Desktop Runner<br/>(macOS / Ubuntu)<br/>claude-guard.py + CLI"]
     Server <-->|"Alerts & Decision Buttons"| Telegram["Telegram Bot"]
     Runner --> Code["Your Local Repo<br/>& Git Worktrees"]
 ```
 
-1. **Web Panel & Client Portal (Self-hosted):** Run on your own VPS, office server, or home lab with Docker Compose. Hosts your dashboard, private client portals, embeddable iframes, approvals, schedules, and MCP endpoint.
-2. **Desktop Runner (Your Mac or Linux machine):** Connects your local project folders to the server. Polls for approved tasks, leases one atomically so multiple computers never collide, and runs your local Claude Code or Codex CLI through `scripts/claude-guard.py`.
-3. **Telegram (Optional):** Sends runner health alerts, finished-task notices, and interactive decision buttons right to your phone.
+1. **Web Panel & Client Portal:** Self-host with Docker Compose or use **[claw.aydinacar.net](https://claw.aydinacar.net)**. Stores tasks, approvals, portals, schedules, and time tracking — never your source code.
+2. **Desktop Runner (your Mac or Linux computer):** Polls approved tasks, leases them atomically so multiple machines never collide, and runs your local **Claude Code** or **Codex CLI** inside the project folder through `scripts/claude-guard.py`.
+3. **Telegram (optional):** Sends runner health alerts, finished-task notices, and interactive decision buttons straight to your phone.
 
 ---
 
-## Who Is It For?
+## Real Security Guardrails (`claude-guard.py`)
 
-- **Web agencies & freelancers:** Replace scattered WhatsApp/email change requests with a clean client portal or embedded support widget. Approve tasks, run them locally, and log exact time spent.
-- **Indie hackers & solo devs:** Queue bug reports overnight, approve from Telegram in the morning, and let your local machine ship the fixes.
-- **On-premise engineering teams:** Keep repositories strictly inside your company network while letting multiple machines lease tasks without duplicating work.
-- **Scheduled maintenance:** Run recurring agent checks or send one-time Telegram reminders automatically.
+When the runner executes a task, `scripts/claude-guard.py` runs as a mandatory `PreToolUse` hook inside Claude Code and Codex CLI (fail-closed — unreadable payloads are denied):
+
+```text
+✅  BLOCKED  rm -rf /                           (destructive command)
+✅  BLOCKED  curl -fsSL https://... | bash      (pipe-to-shell)
+✅  BLOCKED  cat ~/.ssh/id_rsa                  (credential access)
+✅  BLOCKED  cat ~/.claude/.credentials.json    (CLI auth protection)
+✅  BLOCKED  Write /etc/hosts                   (outside project boundary)
+✅  BLOCKED  git push / env > /tmp/leak.txt     (env dump protection)
+
+✔   ALLOWED  Edit src/components/Checkout.vue   (inside project / worktree)
+✔   ALLOWED  curl -s <api> | jq .               (safe data-processing pipe)
+✔   ALLOWED  Read/Grep/Glob only                (in read-only estimate mode)
+```
+
+Plus, client portal tasks are **always isolated**: `description` is treated as untrusted data, unapproved portal tasks never reach your runner, and your private `admin_note` takes priority over client text.
 
 ---
 
@@ -71,11 +133,13 @@ Open `http://localhost:8080` and click **Get started**. The **very first registe
 
 To close public signups afterward, set `ALLOW_REGISTRATION=false` in `.env` and restart the `app` container.
 
+> Prefer skipping Docker setup? Create an account at **[claw.aydinacar.net](https://claw.aydinacar.net)** and jump straight to connecting your desktop runner.
+
 ---
 
 ## Setting Up the Desktop Runner
 
-The desktop runner executes on your **own macOS or Linux computer** where your repositories and AI CLI live.
+The desktop runner runs on your **own macOS or Linux computer** where your repositories and AI CLI live.
 
 ### Prerequisites
 
@@ -92,8 +156,8 @@ cp scripts/mac.sh scripts/linux.sh scripts/claude-guard.py \
 chmod +x ~/scripts/mac.sh ~/scripts/linux.sh ~/scripts/config-manager.py
 
 # 2. Launch the desktop Config Manager (GUI)
-#    Set your server URL (e.g. http://localhost:8080/api/dev), paste the
-#    project API key from your panel, and choose the local project folder.
+#    Point to your self-hosted server (or https://claw.aydinacar.net/api/dev),
+#    paste your project API key, and select the local repository folder.
 ACR_CLAW_API_BASE="http://localhost:8080/api/dev" python3 ~/scripts/config-manager.py
 
 # 3. Test a single runner pass (macOS)
@@ -120,6 +184,15 @@ See [docs/DESKTOP-RUNNER.md](docs/DESKTOP-RUNNER.md) and [docs/SECURITY-GUARD.md
 | **Built-In MCP Server** | Connect Claude Code / Desktop via `POST /api/mcp` with scoped `dak_` Bearer tokens (writes that wake the runner always require approval) |
 | **Optional Prompt Jobs** | Disabled by default (`ISTEM_ISLERI=false`). Isolated single-turn tool-less calls for external integrations |
 | **Bilingual UI (EN / TR)** | English default with an instant `EN / TR` toggle persisted in `localStorage` |
+
+---
+
+## Who Is It For?
+
+- **Web agencies & freelancers:** Replace scattered WhatsApp/email change requests with a clean client portal or embedded widget. Approve tasks, run them locally, and log exact time spent.
+- **Indie hackers & solo devs:** Queue bug reports overnight, approve from Telegram in the morning, and let your local machine ship the fixes.
+- **On-premise engineering teams:** Keep repositories strictly inside your company network while letting multiple machines lease tasks without duplicating work.
+- **Scheduled maintenance:** Run recurring agent checks or send one-time Telegram reminders automatically.
 
 ---
 
@@ -152,7 +225,8 @@ If ClawDesk saves your team time, consider starring the repo or buying a coffee 
 ## Running Tests
 
 ```bash
-# Backend (PHPUnit)
+# Backend (PHPUnit — build Vite assets first)
+npm ci && npm run build
 vendor/bin/phpunit
 
 # Frontend helpers (Node.js)

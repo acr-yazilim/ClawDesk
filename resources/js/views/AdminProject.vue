@@ -48,13 +48,13 @@
             <label v-if="store.todos.length" class="pn-tumu" data-test="toplu-tumu">
               <input type="checkbox" class="pn-secim" :checked="tumu === 'hepsi'" :indeterminate.prop="tumu === 'kismen'"
                 :disabled="topluMesgul" @change="tumunuSec" aria-label="Listedeki bütün görevleri seç">
-              <span>Tümünü seç</span>
+              <span>{{ t('proj.selectAll') }}</span>
             </label>
           </div>
-          <div class="pn-sekmeler" role="group" aria-label="Duruma göre süz">
+          <div class="pn-sekmeler" role="group" aria-label="Filter by status">
             <button v-for="s in [null, 'decision', 'open','in_progress','review','done']" :key="s" type="button" @click="filterStatus(s)"
               class="pn-sekme" :class="{ 'pn-sekme--secili': store.statusFilter === s }">
-              {{ s ? statusLabel(s) : 'Tümü' }}
+              {{ s ? statusLabel(s) : t('proj.filterAll') }}
             </button>
           </div>
         </div>
@@ -69,13 +69,13 @@
             </label>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap mb-2">
-                <span class="badge" :class="`badge-${todo.status}`">{{ durumEtiketi(todo) }}</span>
+                <span class="badge" :class="`badge-${todo.status}`">{{ durumEtiketi(todo, locale) }}</span>
                 <span class="badge" :class="`badge-${todo.priority}`">{{ priorityLabel(todo.priority) }}</span>
                 <span v-if="zamanliMi(todo)" class="badge bg-sky-500/15 text-sky-300" :title="zamanliIpucu(todo.zamanli)">{{ ZAMANLI_ETIKETI }}</span>
                 <span v-if="todo.assigned_agent" class="text-xs text-gray-500 font-mono">{{ todo.assigned_agent }}</span>
                 <span v-if="todo.portal" class="text-xs text-gray-400">· {{ todo.portal.name }}</span>
                 <span v-if="needsApproval(todo)" class="badge bg-amber-500/15 text-amber-300">{{ approvalBadgeLabel }}</span>
-                <span v-if="todo.admin_note" class="badge bg-indigo-500/15 text-indigo-300" title="Yönetici talimatı var (müşteri görmez)">Talimat</span>
+                <span v-if="todo.admin_note" class="badge bg-indigo-500/15 text-indigo-300" :title="t('proj.adminNoteHint')">{{ t('proj.adminNoteBadge') }}</span>
               </div>
               <h3 class="text-white font-medium leading-snug">{{ todo.title }}</h3>
               <p v-if="todo.description" class="text-gray-500 text-sm mt-1">{{ todo.description?.slice(0, 120) }}</p>
@@ -110,8 +110,8 @@
           <!-- Action Buttons (Approve + Status + Delete) -->
           <div class="flex items-center gap-2" @click.stop>
             <button v-if="needsApproval(todo)" @click="approveTodoAction(todo.id)"
-              class="pn-dugme pn-dugme--ikincil pn-dugme--kucuk !text-green-400 shrink-0" title="İnsan onayı ver">
-              Onayla
+              class="pn-dugme pn-dugme--ikincil pn-dugme--kucuk !text-green-400 shrink-0" :title="t('proj.approveTask')">
+              {{ t('proj.approveTask') }}
             </button>
             <select :value="todo.status" @change="changeStatus(todo.id, $event.target.value)"
               class="pn-girdi !h-[30px] !w-auto !text-xs !px-2 shrink-0" aria-label="Durumu değiştir">
@@ -128,7 +128,7 @@
           </div>
         </div>
 
-        <div v-if="!store.todos.length" class="pn-kart pn-bos">Bu süzgeçte görev yok.</div>
+        <div v-if="!store.todos.length" class="pn-kart pn-bos">{{ t('proj.noTasksInFilter') }}</div>
 
         <!-- Toplu işlem çubuğu: seçim varken ya da son işlemin sonucu dururken altta yapışık durur -->
         <div v-if="seciliSayi || topluSonuc || topluMesgul" class="pn-toplu" role="region" aria-label="Toplu işlem" data-test="toplu-cubuk">
@@ -161,11 +161,9 @@
 
       <!-- Portals Sidebar -->
       <div class="space-y-4">
-        <h2 class="pn-bolum-baslik">Müşteri portalları</h2>
+        <h2 class="pn-bolum-baslik">{{ t('proj.tabPortals') }}</h2>
 
-        <!-- Token'sız "Ana Portal" 23.09.2026'da kapatıldı: her müşteri yalnız kendi
-             kişisel bağlantısıyla girer; projenin tüm işleri yalnız bu panelde görünür. -->
-        <p class="text-xs text-gray-500">Her müşteriye kendi portal bağlantısını verin. Müşteri yalnız kendi taleplerini görür; projenin tüm işleri yalnız bu panelde görünür.</p>
+        <p class="text-xs text-gray-500">{{ t('proj.portalsDesc') }}</p>
 
         <!-- Child Portals -->
         <div v-for="p in store.currentProject.portals" :key="p.id" class="pn-kart p-4">
@@ -185,42 +183,37 @@
           </router-link>
           <div class="flex items-center justify-between gap-2 mt-1 text-[11px]" data-test="portal-telegram-status">
             <span :class="p.telegram_linked ? 'text-green-400' : 'text-gray-500'">
-              Telegram: {{ p.telegram_linked ? 'bağlı' : 'bağlı değil (müşteri portaldan bağlar)' }}
+              {{ p.telegram_linked ? t('proj.portalTgLinked') : t('proj.portalTgNotLinked') }}
             </span>
-            <button v-if="p.telegram_linked" @click="unlinkPortalTelegram(p.id)" class="text-gray-500 hover:text-red-300 cursor-pointer">kaldır</button>
+            <button v-if="p.telegram_linked" @click="unlinkPortalTelegram(p.id)" class="text-gray-500 hover:text-red-300 cursor-pointer">{{ t('proj.portalTgUnlink') }}</button>
           </div>
-          <!-- Portal bazında insan onayı (26.09.2026): proje "insan onayı" modundaysa
-               zaten her şey panelden onaylanır, kutu gösterilmez. -->
           <label v-if="approvalMode !== 'human'" class="flex items-start gap-2 mt-2 text-[11px] text-gray-400 cursor-pointer" data-test="portal-human-approval">
             <input type="checkbox" :checked="!!p.human_approval" @change="togglePortalHumanApproval(p, $event)" class="mt-0.5 accent-indigo-500 cursor-pointer">
-            <span>Yalnız ben onaylarım — bu portalın talepleri AI onay ajanına gitmez, panelde onay bekler.</span>
+            <span>{{ t('proj.portalHumanOnly') }}</span>
           </label>
-          <!-- Otomatik onay (15.11.2026): portalın kendi anahtarıyla gelen talep onaylı doğar, runner hemen alır. Sitenin kendi
-               sunucusundan açtığı işler için. Yapay zekâ anahtarıyla açılan portalda (anahtarı ajan bilir) sunucu reddeder; kutu gösterilmez. -->
           <label v-if="approvalMode !== 'human' && p.created_via !== 'mcp'" class="flex items-start gap-2 mt-1 text-[11px] text-gray-400 cursor-pointer" data-test="portal-auto-approve">
             <input type="checkbox" :checked="!!p.auto_approve" @change="togglePortalAutoApprove(p, $event)" class="mt-0.5 accent-indigo-500 cursor-pointer">
-            <span>Otomatik onay — bu portaldan gelen her talep onay beklemeden runner'a gider. Yalnız güvendiğiniz kaynakta açın.</span>
+            <span>{{ t('proj.portalAutoApprove') }}</span>
           </label>
-          <!-- Paket portalı (docs/IS-SURESI.md bölüm 6): her talep önce salt-okur süre tahmini alır, müşteri kabul edince başlar -->
           <label class="flex items-start gap-2 mt-1 text-[11px] text-gray-400 cursor-pointer" data-test="portal-estimate-required">
             <input type="checkbox" :checked="!!p.estimate_required" @change="togglePortalEstimate(p, $event)" class="mt-0.5 accent-indigo-500 cursor-pointer">
-            <span>Paket portalı — her talep önce süre tahmini alır; müşteri kabul edince iş başlar (runner 1.3.10 gerekir).</span>
+            <span>{{ t('proj.portalEstimate') }}</span>
           </label>
           <div class="flex items-center gap-1 mt-1">
-            <span class="text-[11px] text-gray-500">Bağlantı anahtarı</span>
+            <span class="text-[11px] text-gray-500">{{ t('proj.portalKeyLabel') }}</span>
             <button @click="copyText(p.token)" class="text-gray-500 hover:text-white" title="Portal anahtarını kopyala" aria-label="Portal anahtarını kopyala"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></button>
           </div>
         </div>
 
         <!-- Add Portal Form -->
         <div class="pn-kart p-4 space-y-3">
-          <h3 class="text-sm font-medium text-white">Yeni portal</h3>
-          <input v-model="newPortalName" type="text" placeholder="Müşteri ya da kişi adı" aria-label="Portal adı"
+          <h3 class="text-sm font-medium text-white">{{ t('proj.newPortalHeading') }}</h3>
+          <input v-model="newPortalName" type="text" :placeholder="t('proj.newPortalPlaceholder')" :aria-label="t('proj.portalName')"
             class="pn-girdi"
             @keyup.enter="addPortal">
           <button @click="addPortal" :disabled="!newPortalName.trim()"
             class="pn-dugme pn-dugme--ikincil pn-dugme--tam">
-            Portal oluştur
+            {{ t('proj.createPortal') }}
           </button>
         </div>
 
@@ -570,7 +563,7 @@ import { useAuthStore } from '../stores/authStore'
 import { useI18n } from '../lib/i18n.js'
 import axios from 'axios'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 import { isAlimiEtiketi, durdurmaSorusu, RUNNER_NOTU } from '../lib/isAlimi.js'
 import { ZAMANLI_ETIKETI, zamanliMi, zamanliIpucu, zamanliZaman, ZAMAN_TONU } from '../lib/zamanli.js'
 import { isSuresiEtiketi, ayToplami, tahminEtiketi, asimEtiketi, sureMetni, SURE_NOTU } from '../lib/workTime.js'
@@ -644,10 +637,14 @@ const copyText = (text, e) => {
   navigator.clipboard.writeText(text)
 }
 
-const labels = { total: 'Toplam', open: 'Açık', in_progress: 'Devam', review: 'İnceleme', done: 'Tamamlandı', closed: 'Kapatıldı' }
-
-const statusLabel = durumAdi
-const priorityLabel = (p) => ({ low: 'Düşük', medium: 'Orta', high: 'Yüksek', critical: 'Kritik' }[p] || p)
+const labels = computed(() => ({
+  total: t('proj.statTotal'), open: t('proj.statOpen'), in_progress: t('proj.statInProgress'),
+  review: t('proj.statReview'), done: t('proj.statDone'), closed: t('proj.statClosed'),
+}))
+const statusLabel = (s) => durumAdi(s, locale.value)
+const priorityLabel = (p) => ({
+  low: t('proj.prioLow'), medium: t('proj.prioMedium'), high: t('proj.prioHigh'), critical: t('proj.prioCritical'),
+}[p] || p)
 
 const load = () => { if (props.id) store.fetchProject(props.id, store.statusFilter) }
 onMounted(() => { load(); if (authStore.isAdmin) loadTelegram() })
@@ -895,7 +892,7 @@ const needsApproval = onayBekliyor
 
 // Rozet metni onay moduna göre: insan onayı bekleyen iş ile approver ajanının
 // sırasındaki iş farklı şeylerdir. ('auto' modda todo zaten onaylı doğar.)
-const approvalBadgeLabel = computed(() => approvalMode.value === 'ai' ? '🤖 AI onayında' : '⏳ Onay bekliyor')
+const approvalBadgeLabel = computed(() => approvalMode.value === 'ai' ? `🤖 ${t('proj.pendingAiApproval')}` : `⏳ ${t('proj.pendingApproval')}`)
 
 const setApprovalMode = async (mode) => {
     const requires_approval = mode !== 'auto'
@@ -1030,7 +1027,7 @@ const configCopied = ref(false)
 
 const isAlimi = computed(() => isAlimiEtiketi(store.currentProject?.orchestrator_enabled))
 // Bu ayın Claw çalışma süresi kutusu (sunucu alanı yoksa gösterilmez)
-const ayKutusu = computed(() => ayToplami(store.work))
+const ayKutusu = computed(() => ayToplami(store.work, locale.value))
 
 const toggleOrchestrator = async () => {
   const soru = durdurmaSorusu(store.currentProject.orchestrator_enabled, store.currentProject.name)

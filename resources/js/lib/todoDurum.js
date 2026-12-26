@@ -8,7 +8,13 @@ export const DURUM_ETIKETLERI = {
     decision: 'Karar Bekliyor',
 }
 
+export const DURUM_ETIKETLERI_EN = {
+    open: 'Open', in_progress: 'In Progress', review: 'In Review', done: 'Done', closed: 'Closed',
+    decision: 'Decision Needed',
+}
+
 export const KARAR_VERILDI_ETIKETI = 'Karar verildi · sırada'
+export const KARAR_VERILDI_ETIKETI_EN = 'Answered · queued'
 
 export const KARAR_VERILDI_NOTU = 'Karar alındı. Runner sırası gelince işe kaldığı yerden devam eder.'
 
@@ -24,12 +30,13 @@ export function kararCevaplandi(todo) {
 }
 
 /** Durum adının etiketi (süzgeç ve seçim kutuları için; işe bakmaz). */
-export function durumAdi(status) {
-    return DURUM_ETIKETLERI[status] || status
+export function durumAdi(status, lang = 'tr') {
+    const map = lang === 'en' ? DURUM_ETIKETLERI_EN : DURUM_ETIKETLERI
+    return map[status] || status
 }
 
 /** Bir işin rozetinde yazacak etiket. */
-export function durumEtiketi(todo) {
-    if (kararCevaplandi(todo)) return KARAR_VERILDI_ETIKETI
-    return durumAdi(todo?.status)
+export function durumEtiketi(todo, lang = 'tr') {
+    if (kararCevaplandi(todo)) return lang === 'en' ? KARAR_VERILDI_ETIKETI_EN : KARAR_VERILDI_ETIKETI
+    return durumAdi(todo?.status, lang)
 }
