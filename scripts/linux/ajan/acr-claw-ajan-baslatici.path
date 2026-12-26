@@ -1,0 +1,12 @@
+# ajankopru yeni istek yazınca ya da durdurma isteyince istek/.tetik dosyasını değiştirir; başlatıcı o an koşar.
+[Unit]
+Description=ACR-Claw uzak ajan istek izleyicisi
+
+[Path]
+PathModified=/var/lib/acr-claw-ajan/istek/.tetik
+# systemd'nin varsayılan tetik sınırı kalır (sel izleyiciyi durdurabilir); o durumda yedek zamanlayıcı dakikada bir
+# başlatıcıyı koşar ve başlatıcı tarama başına en çok 50 yeni isteği işler.
+Unit=acr-claw-ajan-baslatici.service
+
+[Install]
+WantedBy=paths.target

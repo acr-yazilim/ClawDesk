@@ -1,0 +1,11 @@
+# Beş dakikada bir runner turu (Mac'teki launchd StartInterval=300 karşılığı). Süren tur bitmeden yenisi başlamaz.
+[Unit]
+Description=ACR-Claw runner zamanlayıcısı
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

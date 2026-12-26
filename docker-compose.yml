@@ -1,0 +1,59 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_NAME: "${APP_NAME:-ClawDesk}"
+      APP_ENV: "${APP_ENV:-production}"
+      APP_DEBUG: "${APP_DEBUG:-false}"
+      APP_URL: "${APP_URL:-http://localhost:8080}"
+      APP_KEY: "${APP_KEY:-}"
+      SELF_HOSTED: "${SELF_HOSTED:-true}"
+      ALLOW_REGISTRATION: "${ALLOW_REGISTRATION:-true}"
+      RUNNER_KIRA: "${RUNNER_KIRA:-true}"
+      ZAMANLI_GOREVLER: "${ZAMANLI_GOREVLER:-true}"
+      MCP_AI: "${MCP_AI:-true}"
+      OTURUM_SURESI: "${OTURUM_SURESI:-true}"
+      ISTEM_ISLERI: "${ISTEM_ISLERI:-false}"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: "${DB_DATABASE:-acr_claw}"
+      DB_USERNAME: "${DB_USERNAME:-acr_claw}"
+      DB_PASSWORD: "${DB_PASSWORD:-change_me_strong_password}"
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
+      TELEGRAM_BOT_USERNAME: "${TELEGRAM_BOT_USERNAME:-}"
+      TELEGRAM_ADMIN_CHAT_ID: "${TELEGRAM_ADMIN_CHAT_ID:-}"
+      TELEGRAM_WEBHOOK_SECRET: "${TELEGRAM_WEBHOOK_SECRET:-}"
+    volumes:
+      - app_storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: "${DB_DATABASE:-acr_claw}"
+      MARIADB_USER: "${DB_USERNAME:-acr_claw}"
+      MARIADB_PASSWORD: "${DB_PASSWORD:-change_me_strong_password}"
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-change_me_root_password}"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  app_storage:
+  db_data:

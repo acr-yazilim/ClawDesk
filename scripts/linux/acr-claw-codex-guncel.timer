@@ -1,0 +1,13 @@
+# Saatte bir tetikler; asıl denetim günde bir kez yapılır (durum dosyasındaki tarih bugünse betik ağa çıkmaz).
+# Saatlik tetik, ertelenen ya da ağ yüzünden olmayan denetimin aynı gün yeniden denenmesi içindir.
+[Unit]
+Description=ACR-Claw: Codex CLI güncellik denetimi zamanlayıcısı
+
+[Timer]
+OnBootSec=10min
+OnCalendar=hourly
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

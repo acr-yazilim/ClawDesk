@@ -1,0 +1,6 @@
+{
+  "_not": "Codex köprüsünün izin listesi (root'a ait; kur.sh /opt/acr-claw/codex-kopru.json olarak kurar). Model ve effort global kuraldır: gpt-6-astra, medium, normal hız. Liste değişince kur.sh yeniden koşulur.",
+  "modeller": ["gpt-6-astra", "gpt-6.1-sol"],
+  "varsayilan_model": "gpt-6-astra",
+  "varsayilan_effort": "medium"
+}

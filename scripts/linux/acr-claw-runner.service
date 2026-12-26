@@ -1,0 +1,24 @@
+# ACR-Claw runner — Linux (07.11.2026). mac.sh Linux'ta da koşar; bu birim launchd'nin yerini tutar.
+# Kurulum: scripts/linux/kur.sh. Ortak güvenlik ve ortam ayarı sertlik.conf'tadır (bu birimin .d/ dizinine kurulur);
+# proje klasörleri projeler.conf'ta (ReadWritePaths). Burada yalnız runner'a özgü satırlar durur.
+#
+# Güvenlik sınırı İŞLETİM SİSTEMİDİR; claude-guard.py emniyet kemeridir (Astra, 07.11.2026).
+[Unit]
+Description=ACR-Claw runner (kuyruktan iş alır)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Güvenlik: kullanıcı satırı ortak sertlik.conf'ta da var; burada da yazılır ve root olarak başlamak reddedilir (kurulum
+# yarıda kalıp drop-in eksik kalsa bile çalıştırıcı root koşmaz).
+User=claw
+Group=claw
+ExecStartPre=/bin/sh -c 'test "$(id -u)" -ne 0'
+WorkingDirectory=/home/claw/scripts
+ExecStart=/bin/bash /opt/acr-claw/mac.sh
+
+# Gözetmen, işçileri bitene kadar bekler; birim durdurulursa bütün süreç ağacı durur.
+KillMode=control-group
+TimeoutStartSec=infinity
+TimeoutStopSec=60

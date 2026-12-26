@@ -1,0 +1,13 @@
+# Yedek ve sıra: .path izleyicisi bir sebeple durursa başlatıcı yine koşar (07.11.2026, Astra); biten işin ardından
+# sıradaki iş en geç 30 sn içinde başlar (08.11.2026).
+[Unit]
+Description=ACR-Claw uzak ajan başlatıcısı (yedek zamanlayıcı)
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=30s
+AccuracySec=5s
+Unit=acr-claw-ajan-baslatici.service
+
+[Install]
+WantedBy=timers.target

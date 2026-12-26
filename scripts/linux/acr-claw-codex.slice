@@ -1,0 +1,9 @@
+# ACR-Claw Codex isteklerinin ORTAK kaynak sınırı (08.11.2026). Her istek (acr-claw-codex@<n>.service) bu dilimdedir;
+# sınır bütün isteklerin toplamına uygulanır (istek başına sınır birim dosyasında). Makine: 32 çekirdek, 94 GB.
+[Unit]
+Description=ACR-Claw Codex istekleri (toplam kaynak sınırı)
+
+[Slice]
+MemoryMax=24G
+CPUQuota=1200%
+TasksMax=4096

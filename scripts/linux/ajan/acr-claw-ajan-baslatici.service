@@ -1,0 +1,23 @@
+# İstek klasöründeki yeni işleri doğrular, sıraya koyar ve acr-claw-ajan@<zincir>.service başlatır (07.11.2026; sıra 08.11.2026).
+# root ile koşar; yalnız durum, kabul, çıktı ve iş (worktree) klasörlerine yazar: birimden önce zincirin klasörlerini açar ve
+# eski worktree'leri siler. İstekleri yetkisiz ajankopru kullanıcısı yazar; bu birim onları güvenilmeyen veri sayar.
+[Unit]
+Description=ACR-Claw uzak ajan başlatıcısı
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/acr-claw/ajan.py baslatici
+ProtectSystem=strict
+ReadWritePaths=/var/lib/acr-claw-ajan/durum /var/lib/acr-claw-ajan/kabul /var/lib/acr-claw-ajan/cikti /srv/projeler/claw/isler
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+# Kaynak sınırı: istek klasörü doğrudan şişirilse de başlatıcı makineyi yormaz.
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=32

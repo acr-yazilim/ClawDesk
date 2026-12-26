@@ -1,0 +1,10 @@
+# ACR-Claw uzak ajan işlerinin ORTAK kaynak sınırı (08.11.2026, Aydın: "sunucuda birden fazla ajan çalışabilir").
+# Her iş birimi (acr-claw-ajan@<zincir>.service) bu dilimdedir; sınır bütün işlerin toplamına uygulanır. Makine: 32 çekirdek,
+# 94 GB. Aynı anda en çok kaç iş ve kaç ağır render koşacağını /opt/acr-claw/ajan-sinir.json belirler (kur-ajan.sh yazar).
+[Unit]
+Description=ACR-Claw uzak ajan işleri (toplam kaynak sınırı)
+
+[Slice]
+MemoryMax=64G
+CPUQuota=2800%
+TasksMax=8192

@@ -1,0 +1,23 @@
+# Codex CLI güncellik denetimi (07.11.2026). Root koşar: /opt/acr-claw/codex'e yalnız root yazar.
+# Paket indirme ve sürüm okuma betiğin içinde nobody kullanıcısıyla yapılır (codex-guncel.sh, codex-kur.sh).
+[Unit]
+Description=ACR-Claw: Codex CLI güncellik denetimi (günde bir kez)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/acr-claw/codex-guncel.sh
+# 3 = ertelendi (Codex o an çalışıyor ya da kilit); hata sayılmaz, bir saat sonra yeniden denenir.
+SuccessExitStatus=3
+StateDirectory=acr-claw
+StateDirectoryMode=0755
+TimeoutStartSec=20min
+Nice=10
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes

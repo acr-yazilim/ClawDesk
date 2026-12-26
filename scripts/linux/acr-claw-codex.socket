@@ -1,0 +1,21 @@
+# ACR-Claw Codex köprüsü — dinleyen soket (08.11.2026; Aydın: "Onay, B2 ile").
+# claw birimlerindeki `codex` (/opt/acr-claw/bin/codex → codex-kopru.py istemci) buraya bağlanır. Her bağlantı ayrı bir
+# acr-claw-codex@<n>.service örneği açar (Accept=yes): Codex clawcodex kullanıcısıyla, kendi /tmp'si ve kendi PID ad
+# alanıyla koşar. Soket root'a aittir, yalnız claw grubu bağlanır; hizmet ayrıca bağlananın claw olduğunu denetler.
+[Unit]
+Description=ACR-Claw Codex köprüsü (claw'ın Codex istekleri)
+
+[Socket]
+ListenStream=/run/acr-claw-codex/kopru.sock
+SocketUser=root
+SocketGroup=claw
+SocketMode=0660
+DirectoryMode=0755
+Accept=yes
+# Aynı anda en çok bu kadar Codex isteği (iki uzak ajan işi + runner + pay). Dolunca bağlantı kapanır; istemci
+# "istek işlenmedi" sayar ve bekleyip yeniden dener.
+MaxConnections=6
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

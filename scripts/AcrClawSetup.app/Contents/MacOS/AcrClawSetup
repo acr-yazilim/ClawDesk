@@ -1,0 +1,125 @@
+#!/bin/bash
+# AcrClawSetup — One-click installer for ACR-Claw
+# Uses osascript for dialogs but runs as a shell script (no Script Editor)
+
+HOME_DIR="$HOME"
+SCRIPTS_DIR="$HOME_DIR/scripts"
+SETUP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+APP_DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
+# Uygulamaların kurulacağı yer — yalnız test için değiştirilir
+APPS_DIR="${ACR_CLAW_APPS_DIR:-/Applications}"
+
+# mac.sh, claude-guard.py'yi KENDİ dizininde arar; bulamazsa claude'u hiç
+# çalıştırmaz (fail-closed). Bu yüzden guard, mac.sh ile birlikte kurulmak
+# ZORUNDADIR. stream-format.py canlı log biçimleyicisidir (yoksa ham log).
+REQUIRED_FILES="mac.sh claude-guard.py"
+OPTIONAL_FILES="config-manager.py stream-format.py acr-claw.applescript linux.sh"
+
+# Paket eksikse kuruluma hiç başlama: yarım kurulum, sessizce çalışmayan
+# bir runner bırakır.
+for f in $REQUIRED_FILES; do
+    if [ ! -f "$APP_DIR/$f" ]; then
+        osascript -e "display dialog \"Kurulum paketi eksik: $f bulunamadı.
+
+Lütfen kurulum paketini yeniden indirin veya repodaki scripts/ klasöründen çalıştırın.\" buttons {\"Tamam\"} default button \"Tamam\" with title \"ACR-Claw Kurulum\" with icon stop" 2>/dev/null
+        exit 1
+    fi
+done
+
+# Welcome dialog
+CHOICE=$(osascript -e 'display dialog "ACR-Claw Otonom Geliştirme Sistemi
+
+Bu kurulum sihirbazı:
+• Gerekli script dosyalarını kuracak
+• Zamanlayıcıyı (15 dk) ayarlayacak
+• AcrClaw uygulamasını kuracak
+
+Devam etmek istiyor musunuz?" buttons {"İptal", "Kur"} default button "Kur" with title "ACR-Claw Kurulum"' 2>/dev/null)
+
+if [[ "$CHOICE" != *"Kur"* ]]; then
+    exit 0
+fi
+
+# Step 1: Create scripts directory
+mkdir -p "$SCRIPTS_DIR"
+
+# Step 2: Copy scripts from same directory as setup app
+# Güncellemede zamanlayıcı mac.sh'ı o anda çalıştırıyor olabilir. Koşan bir
+# bash betiğinin üstüne yerinde yazmak (cp) onu bozar; önce geçici dosyaya
+# kopyalayıp atomik mv ile değiştiriyoruz (koşan süreç eski dosyayı okumaya
+# devam eder, bir sonraki tur yenisini alır).
+install_file() {
+    local f="$1"
+    local tmp="$SCRIPTS_DIR/.$f.new.$$"
+    cp "$APP_DIR/$f" "$tmp" && mv -f "$tmp" "$SCRIPTS_DIR/$f"
+}
+for f in $REQUIRED_FILES $OPTIONAL_FILES; do
+    [ -f "$APP_DIR/$f" ] && install_file "$f"
+done
+
+# Copy example config if no config exists
+if [ ! -f "$SCRIPTS_DIR/acr-claw-projects.json" ]; then
+    [ -f "$APP_DIR/config.example.json" ] && cp "$APP_DIR/config.example.json" "$SCRIPTS_DIR/acr-claw-projects.json"
+fi
+
+# Make scripts executable
+chmod +x "$SCRIPTS_DIR/mac.sh" "$SCRIPTS_DIR/config-manager.py" 2>/dev/null
+
+# Step 3: Copy AcrClaw.app to /Applications
+if [ -d "$APP_DIR/AcrClaw.app" ]; then
+    rm -rf "$APPS_DIR/AcrClaw.app"
+    cp -R "$APP_DIR/AcrClaw.app" "$APPS_DIR/"
+fi
+
+# Step 4: Create LaunchAgent
+PLIST_PATH="$HOME_DIR/Library/LaunchAgents/com.acr-claw.agent.plist"
+mkdir -p "$HOME_DIR/Library/LaunchAgents"
+
+cat > "$PLIST_PATH" << PLISTEOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.acr-claw.agent</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>${SCRIPTS_DIR}/mac.sh</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>900</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>${SCRIPTS_DIR}/acr-claw-launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>${SCRIPTS_DIR}/acr-claw-launchd-error.log</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:${HOME_DIR}/miniforge3/bin</string>
+    </dict>
+</dict>
+</plist>
+PLISTEOF
+
+# Load LaunchAgent
+launchctl unload "$PLIST_PATH" 2>/dev/null
+launchctl load "$PLIST_PATH"
+
+# Step 5: Done!
+osascript -e 'display dialog "✅ ACR-Claw başarıyla kuruldu!
+
+• Scripts: ~/scripts/
+• Uygulama: /Applications/AcrClaw.app
+• Zamanlayıcı: Her 15 dakikada bir çalışacak
+
+Runner, Claude CLI içinde AYRI bir oturum kullanır. İlk kurulumda Terminal uygulamasında bir kez çalıştırıp giriş yapın:
+CLAUDE_CONFIG_DIR=~/.claude-runner claude
+(açılınca /login)
+
+Şimdi AcrClaw uygulamasını açarak projelerinizi ekleyin." buttons {"Tamam"} default button "Tamam" with title "Kurulum Tamamlandı"' 2>/dev/null
+
+# Open the main app
+open "$APPS_DIR/AcrClaw.app" 2>/dev/null

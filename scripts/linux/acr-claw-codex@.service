@@ -1,0 +1,71 @@
+# ACR-Claw Codex isteği — bağlantı başına bir örnek (08.11.2026; Aydın: "Onay, B2 ile"; tasarım Astra'nın önerisi).
+# acr-claw-codex.socket açar. Hizmet (codex-kopru.py hizmet) isteği doğrular ve Codex'i kendi şablonundan kurduğu komut
+# satırıyla çalıştırır; istemciden komut satırı ya da ayar almaz.
+#
+# Neden ayrı birim: Codex'in kum havuzu (bubblewrap) bütün ad alanı türlerini ve mount, umount2, pivot_root çağrılarını
+# ister. Bu izin YALNIZ bu birimde var; Claude'un birimleri (runner, uzak ajan) eski sertliğe döndü (sertlik.conf). Bu
+# birimde Claude yok; guard bedeli yok. Codex'in oturumu ve ayarı clawcodex'in evinde: claw onları göremez, değiştiremez.
+# Güvenlik sınırı işletim sistemidir: kullanıcı ayrımı + bu birimin dosya görünümü.
+[Unit]
+Description=ACR-Claw Codex isteği (%i)
+CollectMode=inactive-or-failed
+
+[Service]
+User=clawcodex
+Group=clawcodex
+# claw ve clawajan grupları YALNIZ /srv/projeler/claw'ı okumak için (salt-okur kip; dosyalar 640, .env 600 kalır).
+SupplementaryGroups=claw clawajan
+ExecStart=/usr/bin/python3 -I /opt/acr-claw/codex-kopru.py hizmet
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+Slice=acr-claw-codex.slice
+UMask=0077
+Environment=HOME=/var/lib/acr-claw-codex/ev
+Environment=CODEX_HOME=/var/lib/acr-claw-codex/ev/.codex
+# Codex: sabit klasör, etkin sürüm `guncel` bağıyla (codex-kur.sh).
+Environment=PATH=/opt/acr-claw/codex/guncel/bin:/usr/local/bin:/usr/bin:/bin
+Environment=LANG=C.UTF-8
+# ortam.env (Gemini, ElevenLabs anahtarları) bu birime VERİLMEZ.
+Nice=5
+MemoryMax=8G
+TasksMax=1024
+RuntimeMaxSec=3h
+TimeoutStopSec=20
+KillMode=control-group
+
+# Dosya görünümü: her yer salt-okur; yalnız Codex'in evi yazılabilir. /home gizli; /srv'den yalnız claw'ın proje alanı
+# (salt-okur) görünür; uzak ajan kayıtları, araç sırları, kilitler ve köprü soketi görünmez.
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/acr-claw-codex/ev
+TemporaryFileSystem=/srv:ro
+BindReadOnlyPaths=/srv/projeler/claw
+InaccessiblePaths=-/var/lib/acr-claw-ajan -/var/lib/acr-claw-ajan-ev -/etc/acr-claw -/run/acr-claw -/run/acr-claw-codex
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+# Her istek kendi PID ad alanında: öteki Codex isteğinin süreçlerini ve /tmp'sini göremez. Hizmet PID 1'dir.
+PrivatePIDs=yes
+# Yetki ve çekirdek (Claude birimleriyle aynı)
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+# Codex'in kum havuzu (ölçüldü 08.11.2026, sinama/codex-kum.sh): bubblewrap kullanıcı, PID, ağ, bağlama, IPC, UTS ve cgroup
+# ad alanını açar; mount, umount2, pivot_root çağırır (@mount'un yeni bağlama API'leri açılmaz). Kilitli bağlamalar
+# yüzünden salt-okur sistem ve gizli klasörler yeni ad alanında da korunur.
+RestrictNamespaces=user pid net mnt ipc uts cgroup
+SystemCallFilter=@system-service chroot mount umount2 pivot_root
+SystemCallErrorNumber=EPERM

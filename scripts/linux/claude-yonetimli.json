@@ -1,0 +1,17 @@
+{
+  "_aciklama": "ACR-Claw runner (Linux) yönetilen Claude ayarı. systemd birimi bunu yalnız runner'ın içinde /etc/claude-code/managed-settings.json olarak salt-okur bağlar; makinedeki başka kullanıcıları etkilemez. Guard her araçta, root'a ait yoldan ve yalıtılmış Python ile çalışır. Guard çöker ya da zaman aşımına uğrarsa araç ENGELLENİR (onFailure=block; Claude 2.1.295+; 07.11.2026'da VM'de ölçüldü).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 -I /opt/acr-claw/claude-guard.py",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

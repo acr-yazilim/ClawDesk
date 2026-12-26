@@ -1,0 +1,32 @@
+# ACR-Claw uzak ajan işi (07.11.2026; paralel düzen 08.11.2026). Mac'teki Claude'un isteğini claw kullanıcısıyla,
+# runner'la AYNI kısıtlar altında koşturur. Ortak güvenlik ve ortam ayarı sertlik.conf'tadır, projelerin ortak .git
+# klasörleri projeler.conf'tadır (ikisi de bu birimin .d/ dizinine kurulur). Birimi yalnız acr-claw-ajan-baslatici
+# (root) başlatır. %i İŞ ZİNCİRİ adıdır (<proje>_<8 hex>; eski düzende proje adı): zincir başına tek birim olduğu için
+# systemd aynı zincirde iki işi birden çalıştırmaz. Birim yalnız KENDİ worktree'sine ve KENDİ çıktı klasörüne yazar;
+# öteki zincirlerin klasörleri bu birimin ad alanında salt-okurdur. İş numarası root'un kabul kaydındadır.
+[Unit]
+Description=ACR-Claw uzak ajan (%i iş zinciri)
+
+[Service]
+Type=exec
+# Güvenlik: kullanıcı satırı ortak sertlik.conf'ta da var; burada da yazılır ve root olarak başlamak reddedilir (kurulum
+# yarıda kalıp drop-in eksik kalsa bile çalıştırıcı root koşmaz).
+User=claw
+# Birincil grup ayrı (08.11.2026, B2): çekirdek /proc/<pid>/root, cwd, environ ve mem erişimini aynı kullanıcıya ancak
+# grup da eşleşirse verir. Grubu farklı olunca runner ajanın süreçlerini göremez (ProtectProc=invisible) ve ajanın
+# bağlama ad alanına girip worktree'sine yazamaz. Dosyalar yine claw'ındır; ek grup claw ortak klasörleri okur.
+Group=clawajan
+SupplementaryGroups=claw
+ExecStartPre=/bin/sh -c 'test "$(id -u)" -ne 0'
+ExecStart=/usr/bin/python3 -I /opt/acr-claw/ajan.py calistir %i
+WorkingDirectory=/home/claw/scripts
+# Bütün ajan işleri tek dilimde: bellek ve işlemci sınırı işlerin TOPLAMINA konur (acr-claw-ajan.slice).
+Slice=acr-claw-ajan.slice
+# Yalnız bu zincirin klasörleri yazılabilir. Klasörleri başlatıcı (root) birimden önce açar; yoksa yazma reddedilir.
+ReadWritePaths=-/var/lib/acr-claw-ajan/cikti/%i
+ReadWritePaths=-/srv/projeler/claw/isler/%i
+# Her iş kendi PID ad alanında: öteki işin süreçlerini göremez, sinyal gönderemez.
+PrivatePIDs=yes
+KillMode=control-group
+TimeoutStopSec=30
+RuntimeMaxSec=8h

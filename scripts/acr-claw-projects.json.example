@@ -1,0 +1,29 @@
+{
+  "machine": "my-dev-machine",
+  "prompt": "/todo-check",
+  "interval_minutes": 15,
+  "apis": [
+    {
+      "api_base": "http://localhost:8080/api/dev",
+      "projects": [
+        {
+          "name": "my-project",
+          "window_name": "my-project",
+          "project_dir": "~/projects/my-project",
+          "api_key": "dpk_your_api_key_here",
+          "engine": "claude",
+          "enabled": true,
+          "prompt": "Bu projede testler yarn test ile koşulur.\nDeploy: git push origin master (otomatik hook).\nCSS icin sadece TailwindCSS kullan."
+        },
+        {
+          "name": "another-project",
+          "window_name": "another-project",
+          "project_dir": "~/projects/another-project",
+          "api_key": "dpk_another_key_here",
+          "engine": "antigravity",
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}
