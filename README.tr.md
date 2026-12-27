@@ -16,7 +16,7 @@ Müşterilerinize özel bir portal bağlantısı ya da kendi web sitelerine göm
 
 <br />
 
-<img src="docs/screenshots/landing.png" alt="ClawDesk Giriş Ekranı ve 6 Ajanlı Akış" width="100%" />
+<img src="docs/screenshots/demo.gif" alt="ClawDesk uçtan uca demo: Müşteri Portalı, Yönetici Onayı, Yerel Çalıştırıcı ve Telegram Bildirimi" width="100%" />
 
 </div>
 
@@ -35,6 +35,10 @@ Docker, MariaDB, SSL ve Telegram webhook ayarlarıyla uğraşmak istemiyorsanız
 ---
 
 ## Ekran Görüntüleri
+
+<img src="docs/screenshots/landing.png" alt="ClawDesk Giriş Ekranı ve 6 Ajanlı Akış" width="100%" />
+
+<br />
 
 <img src="docs/screenshots/dashboard.png" alt="ClawDesk Projeler Paneli" width="100%" />
 
@@ -74,6 +78,8 @@ Açılan `http://localhost:8080` adresinde **Başla** düğmesine basıp ilk hes
 ---
 
 ## Masaüstü Uygulamasını Kurma
+
+> **En hızlı yol:** Depoyu baştan klonlamak yerine **[GitHub Releases](https://github.com/acr-yazilim/ClawDesk/releases/latest)** sayfasından hazır macOS / Linux paketlerini (`clawdesk-runner-macos-v1.0.0.tar.gz`, `clawdesk-runner-linux-v1.0.0.tar.gz` ve `SHA256SUMS.txt`) doğrudan indirebilirsiniz.
 
 ```bash
 mkdir -p ~/scripts

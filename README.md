@@ -16,7 +16,7 @@ Let clients submit requests from a private portal or embedded widget. Filter and
 
 <br />
 
-<img src="docs/screenshots/landing.png" alt="ClawDesk Landing Page & 6-Agent Pipeline" width="100%" />
+<img src="docs/screenshots/demo.gif" alt="ClawDesk end-to-end demo: Client Portal to Owner Approval to Local Runner to Done" width="100%" />
 
 </div>
 
@@ -52,6 +52,11 @@ Most AI coding tools ask you to upload your source code to a cloud sandbox and p
 ---
 
 ## Screenshots
+
+### Landing & 6-Agent Pipeline
+Clear landing screen introducing the self-hosted portal, desktop runner, and optional Managed Cloud.
+
+<img src="docs/screenshots/landing.png" alt="ClawDesk Landing Page & 6-Agent Pipeline" width="100%" />
 
 ### Projects Dashboard
 Manage unlimited projects, toggle task intake per project, and copy API/client keys in one click.
@@ -140,6 +145,8 @@ To close public signups afterward, set `ALLOW_REGISTRATION=false` in `.env` and 
 ## Setting Up the Desktop Runner
 
 The desktop runner runs on your **own macOS or Linux computer** where your repositories and AI CLI live.
+
+> **Fastest option:** Download pre-packaged runner archives (`clawdesk-runner-macos-v1.0.0.tar.gz` or `clawdesk-runner-linux-v1.0.0.tar.gz` with `SHA256SUMS.txt`) from **[GitHub Releases →](https://github.com/acr-yazilim/ClawDesk/releases/latest)** — no full repo clone required.
 
 ### Prerequisites
 
