@@ -10,7 +10,7 @@ Müşterilerinize özel bir portal bağlantısı ya da kendi web sitelerine göm
 [![Lisans: AGPLv3 / Ticari](https://img.shields.io/badge/lisans-AGPLv3%20%2F%20Ticari-0f766e.svg)](COMMERCIAL-LICENSE.md)
 [![Docker Hazır](https://img.shields.io/badge/docker-compose%20ready-2496ed.svg)](#hizli-kurulum-docker-compose--3-dakika)
 [![Hazır Bulut](https://img.shields.io/badge/bulut-claw.aydinacar.net-111827.svg)](https://claw.aydinacar.net)
-[![PayPal Destek](https://img.shields.io/badge/destek-PayPal.Me-0070ba.svg)](https://www.paypal.com/paypalme/myzeqaydin)
+[![Kahve Ismarla](https://img.shields.io/badge/kahve%20ismarla-kahve.aydinacar.net-fcd34d.svg?labelColor=0b0f14)](https://kahve.aydinacar.net/tr?k=clawdesk)
 
 [English](README.md) | **Türkçe**
 
@@ -105,7 +105,8 @@ ClawDesk çift lisanslıdır:
 - **Ücretsiz (AGPLv3):** Bireysel geliştiriciler, açık kaynak projeler ve **10 kişiden az ekipler** için tamamen ücretsizdir. Ayrıntılar: [LICENSE](LICENSE).
 - **Ticari Lisans (yıllık $300):** **10 ve üzeri kişilik ekipler**, AGPLv3 kaynak açma yükümlülüğü olmadan kapalı kaynak kullanım veya SaaS yeniden satışı için gereklidir. Ayrıntılar: [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 
-Destek olmak, kahve ısmarlamak ya da ticari lisans almak için **PayPal** kullanabilirsiniz:
+Destek olmak, kahve ısmarlamak ya da ticari lisans almak için aşağıdaki bağlantıları kullanabilirsiniz:
 
-- **PayPal.Me (Destek / Kahve):** [paypal.me/myzeqaydin](https://www.paypal.com/paypalme/myzeqaydin) (`myzeqaydin@gmail.com`)
+- **Kahve Ismarla (PayPal / Türkiye Kart ve Destekçi Kartı):** [kahve.aydinacar.net/?k=clawdesk](https://kahve.aydinacar.net/tr?k=clawdesk) (Türkiye'de 200 / 600 / 1.000 TL, yurt dışında $5 / $15 / $25)
+- **PayPal.Me (Doğrudan):** [paypal.me/myzeqaydin](https://www.paypal.com/paypalme/myzeqaydin) (`myzeqaydin@gmail.com`)
 - **Ticari Lisans (yıllık $300, 10+ ekip):** [PayPal.Me ile $300 öde](https://www.paypal.com/paypalme/myzeqaydin/300USD) (ödeme notuna şirket adınızı ve e-posta adresinizi yazın). Fatura için önce [myzeqaydin@gmail.com](mailto:myzeqaydin@gmail.com?subject=ClawDesk%20Commercial%20License) adresine yazabilirsiniz.

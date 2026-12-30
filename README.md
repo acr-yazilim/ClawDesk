@@ -10,7 +10,7 @@ Let clients submit requests from a private portal or embedded widget. Filter and
 [![License: AGPLv3 / Commercial](https://img.shields.io/badge/license-AGPLv3%20%2F%20Commercial-0f766e.svg)](COMMERCIAL-LICENSE.md)
 [![Docker Ready](https://img.shields.io/badge/docker-compose%20ready-2496ed.svg)](#quick-start-docker-compose--3-minutes)
 [![Managed Cloud](https://img.shields.io/badge/cloud-claw.aydinacar.net-111827.svg)](https://claw.aydinacar.net)
-[![Sponsor via PayPal](https://img.shields.io/badge/sponsor-PayPal.Me-0070ba.svg)](https://www.paypal.com/paypalme/myzeqaydin)
+[![Buy Me a Coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-kahve.aydinacar.net-fcd34d.svg?labelColor=0b0f14)](https://kahve.aydinacar.net/?k=clawdesk)
 
 **English** | [Türkçe](README.tr.md)
 
@@ -222,9 +222,10 @@ ClawDesk is dual-licensed:
 
 ### Support the Project & Commercial Licenses
 
-If ClawDesk saves your team time, consider starring the repo or buying a coffee via **PayPal**:
+If ClawDesk saves your team time, consider starring the repo or buying a coffee:
 
-- **PayPal.Me (Sponsors & Buy a Coffee):** [paypal.me/myzeqaydin](https://www.paypal.com/paypalme/myzeqaydin) (`myzeqaydin@gmail.com`)
+- **Buy Me a Coffee (Online PayPal / Card & Supporter Card):** [kahve.aydinacar.net/?k=clawdesk](https://kahve.aydinacar.net/?k=clawdesk) ($5 / $15 / $25 via PayPal or card, plus 200 / 600 / 1.000 TL in Turkey)
+- **PayPal.Me (Direct):** [paypal.me/myzeqaydin](https://www.paypal.com/paypalme/myzeqaydin) (`myzeqaydin@gmail.com`)
 - **Commercial License ($300/year, teams of 10+):** [Pay $300 via PayPal.Me](https://www.paypal.com/paypalme/myzeqaydin/300USD) (include your organization name & email in the note), or email [myzeqaydin@gmail.com](mailto:myzeqaydin@gmail.com?subject=ClawDesk%20Commercial%20License) to request an invoice first.
 
 ---
