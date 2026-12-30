@@ -10,7 +10,7 @@ Müşterilerinize özel bir portal bağlantısı ya da kendi web sitelerine göm
 [![Lisans: AGPLv3 / Ticari](https://img.shields.io/badge/lisans-AGPLv3%20%2F%20Ticari-0f766e.svg)](COMMERCIAL-LICENSE.md)
 [![Docker Hazır](https://img.shields.io/badge/docker-compose%20ready-2496ed.svg)](#hizli-kurulum-docker-compose--3-dakika)
 [![Hazır Bulut](https://img.shields.io/badge/bulut-claw.aydinacar.net-111827.svg)](https://claw.aydinacar.net)
-[![Kahve Ismarla](https://img.shields.io/badge/kahve%20ismarla-kahve.aydinacar.net-fcd34d.svg?labelColor=0b0f14)](https://kahve.aydinacar.net/tr?k=clawdesk)
+[![Kahve Ismarla](https://img.shields.io/badge/kahve%20ismarla-kahve.aydinacar.net-fcd34d.svg?labelColor=0b0f14)](https://kahve.aydinacar.net/?k=clawdesk)
 
 [English](README.md) | **Türkçe**
 
@@ -107,6 +107,12 @@ ClawDesk çift lisanslıdır:
 
 Destek olmak, kahve ısmarlamak ya da ticari lisans almak için aşağıdaki bağlantıları kullanabilirsiniz:
 
-- **Kahve Ismarla (PayPal / Türkiye Kart ve Destekçi Kartı):** [kahve.aydinacar.net/?k=clawdesk](https://kahve.aydinacar.net/tr?k=clawdesk) (Türkiye'de 200 / 600 / 1.000 TL, yurt dışında $5 / $15 / $25)
+- **Kahve Ismarla (Türkiye Kart / PayPal ve Destekçi Kartı):** [kahve.aydinacar.net/?k=clawdesk](https://kahve.aydinacar.net/?k=clawdesk) (Türkiye'de 200 / 600 / 1.000 TL, 2.000 TL Sponsor logo duvarı; İngilizce/PayPal için [coffee.aydinacar.net](https://coffee.aydinacar.net/?k=clawdesk))
 - **PayPal.Me (Doğrudan):** [paypal.me/myzeqaydin](https://www.paypal.com/paypalme/myzeqaydin) (`myzeqaydin@gmail.com`)
 - **Ticari Lisans (yıllık $300, 10+ ekip):** [PayPal.Me ile $300 öde](https://www.paypal.com/paypalme/myzeqaydin/300USD) (ödeme notuna şirket adınızı ve e-posta adresinizi yazın). Fatura için önce [myzeqaydin@gmail.com](mailto:myzeqaydin@gmail.com?subject=ClawDesk%20Commercial%20License) adresine yazabilirsiniz.
+
+## Sponsorlar
+
+ClawDesk geliştirmesine destek verip logonuzu hem burada hem [kahve.aydinacar.net](https://kahve.aydinacar.net/?k=clawdesk#sponsor) üzerinde gösterebilirsiniz:
+
+[![Sponsorlar](https://kahve.aydinacar.net/sponsors.svg)](https://kahve.aydinacar.net/?k=clawdesk#sponsor)
